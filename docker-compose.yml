@@ -1,0 +1,39 @@
+# FABS Import Manager V4 — docker-compose « zéro configuration »
+# AUCUNE variable n'est obligatoire : au premier démarrage, le secret de
+# session et le compte administrateur sont générés automatiquement.
+# Définir des variables dans Coolify (Environment Variables) reste possible
+# pour personnaliser (voir .env.example).
+services:
+  fabs-import-manager:
+    build: .
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: ${PORT:-3000}
+      DATA_DIR: ${DATA_DIR:-./data}
+      JSON_LIMIT: ${JSON_LIMIT:-15mb}
+      # Facultatif : généré et mémorisé automatiquement si vide
+      SESSION_SECRET: ${SESSION_SECRET:-}
+      # Facultatif : compte « admin » avec mot de passe aléatoire si vide
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      # false = fonctionne en http (IP) comme en https (domaine) — recommandé
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # 1 uniquement si accès exclusivement via un domaine / proxy (Traefik)
+      TRUST_PROXY: ${TRUST_PROXY:-0}
+      # Intégrations facultatives
+      N8N_WEBHOOK_BASE_URL: ${N8N_WEBHOOK_BASE_URL:-}
+      N8N_WEBHOOK_TOKEN: ${N8N_WEBHOOK_TOKEN:-}
+      LIBRECHAT_URL: ${LIBRECHAT_URL:-}
+      APP_ORIGIN: ${APP_ORIGIN:-}
+    ports:
+      # Port d'accès sur le serveur : http://IP_DU_SERVEUR:3001
+      # 3001 (au lieu de 3000) pour ne pas entrer en conflit avec une autre
+      # application déjà déployée sur le même serveur. Sinon définir la
+      # variable HOST_PORT=3000, ou modifier cette ligne.
+      - "${HOST_PORT:-3001}:3000"
+    volumes:
+      - fabs_data:/app/data
+
+volumes:
+  fabs_data:
